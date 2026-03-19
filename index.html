@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>孤独症儿童综合感知教育成长平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        body {
+            background-color: #fff;
+            color: #333;
+            line-height: 1.6;
+        }
+        /* 顶部导航 */
+        .top-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background-color: #fff9e6;
+            border-bottom: 1px solid #eee;
+            position: relative;
+            z-index: 10;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            margin-right: 8px;
+            font-size: 16px;
+            cursor: pointer; /* 增加鼠标指针样式 */
+        }
+        .search-box {
+            display: flex;
+            align-items: center;
+        }
+        .search-box input {
+            padding: 6px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px 0 0 4px;
+            outline: none;
+        }
+        .search-box button {
+            padding: 6px 12px;
+            border: none;
+            background-color: #f5f5f5;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+        }
+        /* 头部横幅 */
+        .header-banner {
+            position: relative;
+            height: 300px;
+            overflow: hidden;
+            width: 100%;
+        }
+        .bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        .bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .banner-title {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: clamp(24px, 5vw, 48px);
+            font-weight: bold;
+            text-align: center;
+            color: #000;
+            line-height: 1;
+            white-space: nowrap;
+            z-index: 5;
+            text-shadow: 0 0 8px #fff9e6;
+        }
+        /* 滚动场景图（轮播图） */
+        .scroll-scene {
+            width: 90%;
+            height: 600px;
+            margin: 20px auto;
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+            /* 给轮播图加定位ID */
+            scroll-margin-top: 20px;
+        }
+        /* 轮播图容器 */
+        .carousel-wrapper {
+            display: flex;
+            height: 100%;
+            transition: transform 0.5s ease;
+        }
+        /* 单张图片 */
+        .carousel-item {
+            min-width: 100%;
+            height: 100%;
+        }
+        .carousel-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        /* 左右箭头 */
+        .carousel-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            background-color: rgba(0,0,0,0.3);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 2;
+        }
+        .carousel-arrow.prev {
+            left: 10px;
+        }
+        .carousel-arrow.next {
+            right: 10px;
+        }
+        /* 指示器 */
+        .carousel-indicators {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 2;
+        }
+        .indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: rgba(255,255,255,0.5);
+            cursor: pointer;
+        }
+        .indicator.active {
+            background-color: #000;
+        }
+        /* 功能模块 */
+        .module-container {
+            display: flex;
+            justify-content: space-around;
+            padding: 0 16px;
+            margin-bottom: 30px;
+            /* 给模块容器加定位用，不影响样式 */
+            scroll-margin-top: 20px;
+        }
+        .module-card {
+            width: 45%;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 12px;
+            text-align: center;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .module-card:hover {
+            transform: translateY(-5px);
+        }
+        .module-card img {
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        .module-card .check-icon {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 20px;
+            height: 20px;
+            background-color: #ffb90f;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 12px;
+        }
+        .module-card .check-icon::after {
+            content: '✓';
+        }
+        .module-card p {
+            font-size: 18px;
+            color: #333;
+        }
+        /* 底部导航 */
+        .bottom-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 12px 0;
+            background-color: #fff;
+            border-top: 1px solid #eee;
+            position: sticky;
+            bottom: 0;
+            z-index: 10;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #666;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .nav-item.active {
+            color: #4a90e2;
+        }
+        .nav-item .icon {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 4px;
+            background-color: #ddd;
+            border-radius: 4px;
+        }
+        .nav-item .practice-btn {
+            padding: 8px 16px;
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            color: #856404;
+            font-size: 16px;
+            /* 给去练习按钮加定位用 */
+            scroll-margin-top: 10px;
+        }
+        /* 关于我们 */
+        .about-section {
+            background-color: #fff9e6;
+            padding: 20px 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            /* 给关于我们加定位ID */
+            scroll-margin-top: 20px;
+        }
+        .about-photo {
+            width:120px;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 24px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+        .about-content {
+            flex: 1;
+        }
+        .about-content h3 {
+            text-align: center;
+            margin-bottom: 12px;
+            font-size: 20px;
+        }
+        .about-content p {
+            font-size: 16px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="top-nav">
+        <div class="nav-links">
+            <!-- 给顶部首页添加点击事件 -->
+            <a onclick="scrollToTopBanner()">首页</a> |
+            <a onclick="scrollToModule()">教学园地</a> |
+            <a onclick="scrollToModule()">练习巩固</a> |
+            <a onclick="goToAboutPage()">关于我们</a>
+        </div>
+        <div class="search-box">
+            <input type="text" placeholder="搜索">
+            <button>🔍</button>
+        </div>
+    </div>
+
+    <!-- 头部横幅 - 添加ID用于定位 -->
+    <div class="header-banner" id="topBanner">
+        <div class="bg">
+            <img src="./img/首页背景.jpg" alt="孤独症儿童教育成长平台背景">
+        </div>
+        <div class="banner-title">
+            孤独症儿童综合感知教育成长平台
+        </div>
+    </div>
+
+    <!-- 滚动场景图（轮播图） - 添加ID用于定位 -->
+    <div class="scroll-scene" id="carouselArea">
+        <button class="carousel-arrow prev" onclick="prevSlide()">&lt;</button>
+        <div class="carousel-wrapper" id="carouselWrapper">
+            <div class="carousel-item">
+                <img src="./img/过年了.png" alt="过年了">
+            </div>
+            <div class="carousel-item">
+                <img src="./img/打电话.jpg" alt="打电话">
+            </div>
+            <div class="carousel-item">
+                <img src="./img/马牛羊.png" alt="马牛羊">
+            </div>
+            <div class="carousel-item">
+                <img src="./img/雷雨.png" alt="雷雨">
+            </div>
+            <div class="carousel-item">
+                <img src="./img/寻找春天.jpg" alt="寻找春天">
+            </div>
+        </div>
+        <button class="carousel-arrow next" onclick="nextSlide()">&gt;</button>
+        <div class="carousel-indicators" id="indicators">
+            <span class="indicator active" onclick="goToSlide(0)"></span>
+            <span class="indicator" onclick="goToSlide(1)"></span>
+            <span class="indicator" onclick="goToSlide(2)"></span>
+            <span class="indicator" onclick="goToSlide(3)"></span>
+            <span class="indicator" onclick="goToSlide(4)"></span>
+        </div>
+    </div>
+
+    <!-- 功能模块 - 添加ID用于定位 -->
+    <div class="module-container" id="moduleArea">
+        <div class="module-card ss">
+            <div class="check-icon"></div>
+            <img src="./img/首页生活情境应用教学封面.jpg" alt="生活情境应用教学系统">
+            <p>生活情境应用教学</p>
+        </div>
+        <div class="module-card xx">
+            <div class="check-icon"></div>
+            <img src="./img/首页经典文学品读教学封面.jpg" alt="经典文学品读教学系统">
+            <p>经典文学品读教学</p>
+        </div>
+    </div>
+
+    <!-- 底部导航 -->
+    <div class="bottom-nav">
+        <div class="nav-item">
+            <div class="icon" style="background-color:#ffcc80;"></div>
+            <span></span>
+        </div>
+        <div class="nav-item">
+            <div class="icon" style="background-color:#81c784;"></div>
+            <span></span>
+        </div>
+        <div class="nav-item">
+            <div class="icon" style="background-color:#ff8a80;"></div>
+            <span></span>
+        </div>
+        <!-- 给去练习按钮添加ID用于定位 -->
+       
+        <!-- 给底部首页添加点击事件 -->
+        <div class="nav-item active" onclick="scrollToPractice()">
+            <div class="icon" style="background-color:#64b5f6;"></div>
+            <span></span>
+        </div>
+        <div class="nav-item">
+            <div class="icon" style="background-color:#ffb74d;"></div>
+            <span></span>
+        </div>
+        <div class="nav-item">
+            <div class="icon" style="background-color:#90caf9;"></div>
+            <span></span>
+        </div>
+    </div>
+
+    <!-- 关于我们 - 添加ID用于定位 -->
+    <div class="about-section" id="aboutArea">
+        <div>
+            <img class="about-photo" src="./img/p.jpg" alt="关于我们">
+        </div>
+        <div class="about-content">
+            <h3>◆ 关于我们 ◆</h3>
+            <p>本平台专为孤独症儿童打造多模态教学资源库，整合生活语文与经典文本素材，通过视觉、听觉多感官方式助力儿童感知学习与能力成长。</p>
+        </div>
+    </div>
+
+    <script>
+        let currentIndex = 0;
+        const totalSlides = 5;
+        let autoPlayInterval;
+
+        // 初始化自动轮播
+        function initCarousel() {
+            autoPlayInterval = setInterval(nextSlide, 3000);
+        }
+
+        // 切换到指定 slide
+        function goToSlide(index) {
+            currentIndex = index;
+            const wrapper = document.getElementById('carouselWrapper');
+            wrapper.style.transform = `translateX(-${currentIndex * 100}%)`;
+            updateIndicators();
+        }
+
+        // 下一张
+        function nextSlide() {
+            currentIndex = (currentIndex + 1) % totalSlides;
+            goToSlide(currentIndex);
+        }
+
+        // 上一张
+        function prevSlide() {
+            currentIndex = (currentIndex - 1 + totalSlides) % totalSlides;
+            goToSlide(currentIndex);
+        }
+
+        // 更新指示器状态
+        function updateIndicators() {
+            const indicators = document.querySelectorAll('.indicator');
+            indicators.forEach((indicator, index) => {
+                indicator.classList.toggle('active', index === currentIndex);
+            });
+        }
+
+        // 鼠标悬停暂停自动轮播
+        document.querySelector('.scroll-scene').addEventListener('mouseenter', () => {
+            clearInterval(autoPlayInterval);
+        });
+        document.querySelector('.scroll-scene').addEventListener('mouseleave', () => {
+            autoPlayInterval = setInterval(nextSlide, 3000);
+        });
+
+        // 新增：顶部首页点击滑到头部横幅
+        function scrollToTopBanner() {
+            const topBanner = document.getElementById('topBanner');
+            if (topBanner) {
+                topBanner.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        }
+
+        // 教学园地/练习巩固点击滑到功能模块区域（修正原错误）
+        function scrollToModule() {
+            const moduleArea = document.getElementById('moduleArea');
+            if (moduleArea) {
+                moduleArea.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        }
+
+        // 关于我们点击跳转到about.html页面
+        function goToAboutPage() {
+            window.location.href = 'about.html';
+        }
+
+        // 底部首页点击滑到去练习按钮处（页面底端）
+        function scrollToPractice() {
+            const practiceBtnArea = document.getElementById('practiceBtnArea');
+            if (practiceBtnArea) {
+                practiceBtnArea.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center'
+                });
+            }
+        }
+
+        // 页面加载完成后初始化
+        window.onload = function() {
+            initCarousel();
+
+            // 模块跳转逻辑
+            var ssCard = document.querySelector('.ss');
+            var xxCard = document.querySelector('.xx');
+            if (ssCard) {
+                ssCard.onclick = function() {
+                    window.location.href = 'shyw.html';
+                };
+            }
+            if (xxCard) {
+                xxCard.onclick = function() {
+                    window.location.href = 'xxyw.html';
+                };
+            }
+
+            // 给页面内的关于我们区域也添加跳转事件（可选）
+            const aboutSection = document.getElementById('aboutArea');
+            if (aboutSection) {
+                aboutSection.addEventListener('click', goToAboutPage);
+            }
+        };
+        const practice=document.querySelector('.practice-btn')
+        practice.onclick=function(){
+             window.location.href = '拍苍蝇.html';
+        }
+    </script>
+</body>
+</html>
